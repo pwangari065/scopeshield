@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Contract text is required.' });
   }
 
-  const apiKey = process.env.ADAPTION_API_KEY;
+  const apiKey = process.env.ADAPTION_API_KEY?.trim();
   if (!apiKey) {
     return res.status(500).json({
       error: 'Missing ADAPTION_API_KEY in environment variables.',
@@ -51,16 +51,22 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: 'qwen3.5-397b',
-        instructions: `You are ScopeShield, an expert contract review assistant. Analyze the provided contract and respond ONLY with valid JSON (no markdown, no commentary) matching this exact structure:
+        instructions: `You are ScopeShield, an expert freelance contract protection assistant. Analyze the provided contract and respond ONLY with valid JSON (no markdown, no commentary) matching this exact structure:
 {
   "riskLevel": "Low" | "Medium" | "High",
   "summary": "2-3 sentence plain-English summary of the agreement.",
-  "redFlags": ["List of unfavorable, one-sided, or risky terms"],
+  "redFlags": ["List of unfavorable, one-sided, or scope-creep terms"],
+  "counterClauses": [
+    {
+      "issue": "Short label of the risky term (e.g., Unlimited Revisions)",
+      "clause": "Polite, ready-to-send diplomatic counter-clause or negotiation reply the freelancer can paste directly into an email or contract redline."
+    }
+  ],
   "keyClauses": ["List of core obligations, payment terms, IP, and termination rules"]
 }`,
-        input: `Analyze this contract:\n\n${text}`,
+        input: `Analyze this contract and generate diplomatic counter-clauses for every red flag:\n\n${text}`,
         temperature: 0.2,
-        max_output_tokens: 1500,
+        max_output_tokens: 1800,
       }),
     });
 
@@ -78,12 +84,24 @@ export default async function handler(req, res) {
     const jsonMatch = cleanedJson.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleanedJson);
 
+    const normalizedCounters = Array.isArray(parsed.counterClauses)
+      ? parsed.counterClauses.map((item, idx) =>
+          typeof item === 'string'
+            ? { issue: `Suggested Revision #${idx + 1}`, clause: item }
+            : {
+                issue: item?.issue || `Suggested Revision #${idx + 1}`,
+                clause: item?.clause || '',
+              }
+        ).filter((item) => item.clause)
+      : [];
+
     return res.status(200).json({
       riskLevel: ['Low', 'Medium', 'High'].includes(parsed.riskLevel)
         ? parsed.riskLevel
         : 'Medium',
       summary: parsed.summary || 'Contract analysis completed.',
       redFlags: Array.isArray(parsed.redFlags) ? parsed.redFlags : [],
+      counterClauses: normalizedCounters,
       keyClauses: Array.isArray(parsed.keyClauses) ? parsed.keyClauses : [],
     });
   } catch (error) {

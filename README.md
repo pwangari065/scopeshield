@@ -1,16 +1,24 @@
-# React + Vite
+# ScopeShield — AI Freelance Contract Risk Radar
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Live Prototype:** https://scopeshield-puce.vercel.app  
+**Built for:** Adaptics Open Innovation Hackathon (Round 2) — Hosted by Makers Need More (`@mnm`)
 
-Currently, two official plugins are available:
+## Overview
+**ScopeShield** protects freelancers and independent creators from hidden scope creep, unlimited revision loops, delayed payment terms, and premature IP transfers buried inside client agreements.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Paste any freelance contract, Statement of Work (SOW), or NDA to get:
+- **Instant Risk Triage:** Clear `Low`, `Medium`, or `High` risk rating with a plain-English executive summary.
+- **Clause-by-Clause Red Flag Radar:** Highlights one-sided terms, kill-fee omissions, and subjective sign-off traps.
+- **1-Click Diplomatic Counter-Clauses:** Generates polite, professional negotiation language you can copy into an email or contract redline in one click.
 
-## React Compiler
+## Tech Stack
+- **Frontend:** React, Vite, Tailwind CSS, Lucide Icons
+- **Backend:** Vercel Serverless Functions (`/api/analyze`)
+- **AI Engine:** Adaption Labs Responses API (`qwen3.5-397b`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Local Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/pwangari065/scopeshield.git
+   cd scopeshield
+   npm install
