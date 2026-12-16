@@ -59,8 +59,6 @@ export default async function handler(req, res) {
   "keyClauses": ["List of core obligations, payment terms, IP, and termination rules"]
 }`,
         input: `Analyze this contract:\n\n${text}`,
-        agentic_memory: true,
-        self_improvement: true,
         temperature: 0.2,
         max_output_tokens: 1500,
       }),
